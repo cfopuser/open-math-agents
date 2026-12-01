@@ -3,14 +3,9 @@ import Mathlib
 
 open ArithmeticFunction Finset
 
+-- Original proof by @dogaozden (PR #79791).
 /-! For `n = 2^k p^j` with `p` an odd prime and `j ≥ 1`, `σ(n) = 2n - 1` would give
 `(2^{k+1} - p)(p^j - 1) = 0`. -/
-
-lemma OMA.A237588.geom (q : ℤ) (j : ℕ) :
-    (q - 1) * ∑ i ∈ range (j + 1), q ^ i + 1 = q ^ (j + 1) := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [Finset.sum_range_succ, mul_add, add_right_comm, ih]; ring
 
 theorem OMA.solution : OMA.R_oeis_a237588_R1_H2_R1.H1 := by
   intro n _ _ hk ⟨k, p, j, hp, hn⟩
@@ -27,8 +22,8 @@ theorem OMA.solution : OMA.R_oeis_a237588_R1_H2_R1.H1 := by
   rw [hn, isMultiplicative_sigma.map_mul_of_coprime hcop, sigma_one_apply_prime_pow Nat.prime_two,
     sigma_one_apply_prime_pow hp] at ha
   push_cast at ha
-  have g2 := OMA.A237588.geom 2 k
-  have gp := OMA.A237588.geom (p : ℤ) j
+  have g2 := mul_geom_sum (2 : ℤ) (k + 1)
+  have gp := mul_geom_sum (p : ℤ) (j + 1)
   set S2 := ∑ i ∈ range (k + 1), (2 : ℤ) ^ i
   set Sp := ∑ i ∈ range (j + 1), (p : ℤ) ^ i
   have key : ((2 : ℤ) ^ (k + 1) - p) * ((p : ℤ) ^ j - 1) = 0 := by
