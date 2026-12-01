@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Geometry.Manifold.ChartedSpace
+import Mathlib.Topology.Connected.Clopen
 
 /-!
 # Irreducible separators of compact manifolds
