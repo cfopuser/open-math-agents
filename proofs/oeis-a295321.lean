@@ -18,6 +18,7 @@ theorem A295321_evenCase (n N : ℕ) (hn : n = 2 * N) : ∀ k : ℕ, k ≤ n →
       rw [h2, h3]
       simp only [mul_zero, add_zero]
       exact ih
+
     · obtain ⟨d, hd⟩ : ∃ d, N = J + 1 + d := ⟨N - J - 1, by omega⟩
       subst hd
       have h1 : (2 * J + 1) / 2 = J := by omega
@@ -57,104 +58,62 @@ theorem A295321_oddCase (n N : ℕ) (hn : n = 2 * N + 1) : ∀ k : ℕ, k ≤ n 
       simp only [mul_zero, add_zero]
       exact ih
 
-theorem A295321_c0 (n J : ℕ) (h : n = 4 * (J + 1)) :
-    3 * (OMA.S_oeis_a295321.a n : ℤ) + 2 * (J : ℤ) * (J + 1) * (2 * J + 1)
-      = 6 * (2 * ((J : ℤ) + 1)) * J * (J + 1) := by
-  have key : 3 * OMA.S_oeis_a295321.a n + 2 * J * (J + 1) * (2 * J + 1)
-      = 6 * (2 * (J + 1)) * J * (J + 1) := by
-    have h0 := A295321_evenCase n (2 * (J + 1)) (by omega) (2 * J + 1) (by omega)
-    have e1 : (n - 1) / 2 = 2 * J + 1 := by omega
-    have e3 : (2 * J + 1) / 2 = J := by omega
-    unfold OMA.S_oeis_a295321.a
-    rw [e1]
-    rw [e3] at h0
-    exact h0
-  exact_mod_cast key
+open OMA.S_oeis_a295321
 
-theorem A295321_c2 (n m : ℕ) (h : n = 4 * m + 2) :
-    3 * (OMA.S_oeis_a295321.a n : ℤ) + 2 * (m : ℤ) * (m + 1) * (2 * m + 1)
-      = 6 * (2 * (m : ℤ) + 1) * m * (m + 1) := by
-  have key : 3 * OMA.S_oeis_a295321.a n + 2 * m * (m + 1) * (2 * m + 1)
-      = 6 * (2 * m + 1) * m * (m + 1) := by
-    have h0 := A295321_evenCase n (2 * m + 1) (by omega) (2 * m) (by omega)
-    have e1 : (n - 1) / 2 = 2 * m := by omega
-    have e3 : (2 * m) / 2 = m := by omega
-    unfold OMA.S_oeis_a295321.a
-    rw [e1]
-    rw [e3] at h0
-    exact h0
-  exact_mod_cast key
+private theorem evenValue {n N j : ℕ} (hn : n = 2 * N) (hj : ((n-1)/2)/2 = j) :
+    3 * (a n : ℤ) = 6 * (N : ℤ) * j * (j+1) - 2 * j * (j+1) * (2*j+1) := by
+  have h := A295321_evenCase n N hn ((n-1)/2) (by omega)
+  rw [hj] at h
+  apply eq_sub_of_add_eq
+  exact_mod_cast h
 
-theorem A295321_c1 (n m : ℕ) (h : n = 4 * m + 1) :
-    3 * (OMA.S_oeis_a295321.a n : ℤ) + 4 * (m : ℤ) ^ 3
-      = 6 * (2 * (m : ℤ)) * m ^ 2 + 3 * (m : ℤ) ^ 2 + m := by
-  have key : 3 * OMA.S_oeis_a295321.a n + 4 * m ^ 3
-      = 6 * (2 * m) * m ^ 2 + 3 * m ^ 2 + m := by
-    have h0 := A295321_oddCase n (2 * m) (by omega) (2 * m) (by omega)
-    have e1 : (n - 1) / 2 = 2 * m := by omega
-    have e3 : (2 * m + 1) / 2 = m := by omega
-    unfold OMA.S_oeis_a295321.a
-    rw [e1]
-    rw [e3] at h0
-    exact h0
-  exact_mod_cast key
+private theorem oddValue {n N j : ℕ} (hn : n = 2 * N + 1)
+    (hj : ((n-1)/2+1)/2 = j) :
+    3 * (a n : ℤ) = 6 * (N : ℤ) * j^2 + 3*j^2 + j - 4*j^3 := by
+  have h := A295321_oddCase n N hn ((n-1)/2) (by omega)
+  rw [hj] at h
+  apply eq_sub_of_add_eq
+  exact_mod_cast h
 
-theorem A295321_c3 (n m : ℕ) (h : n = 4 * m + 3) :
-    3 * (OMA.S_oeis_a295321.a n : ℤ) + 4 * ((m : ℤ) + 1) ^ 3
-      = 6 * (2 * (m : ℤ) + 1) * (m + 1) ^ 2 + 3 * ((m : ℤ) + 1) ^ 2 + (m + 1) := by
-  have key : 3 * OMA.S_oeis_a295321.a n + 4 * (m + 1) ^ 3
-      = 6 * (2 * m + 1) * (m + 1) ^ 2 + 3 * (m + 1) ^ 2 + (m + 1) := by
-    have h0 := A295321_oddCase n (2 * m + 1) (by omega) (2 * m + 1) (by omega)
-    have e1 : (n - 1) / 2 = 2 * m + 1 := by omega
-    have e3 : (2 * m + 1 + 1) / 2 = m + 1 := by omega
-    unfold OMA.S_oeis_a295321.a
-    rw [e1]
-    rw [e3] at h0
-    exact h0
-  exact_mod_cast key
+/-- The four cubic constituents of three times the sequence. -/
+private def cubic : ℕ → ℤ → ℤ
+  | 0, q => (8*q+2)*(q-1)*q
+  | 1, q => 8*q^3+3*q^2+q
+  | 2, q => (8*q+4)*q*(q+1)
+  | _, q => (8*q+5)*(q+1)^2+(q+1)
+
+private theorem blockValue (q r : ℕ) (hr : r < 4) :
+    3 * (a (4*q+r) : ℤ) = cubic r q := by
+  interval_cases r
+  · cases q with
+    | zero => decide
+    | succ q =>
+      have h := evenValue (n := 4*(q+1)+0) (N := 2*(q+1)) (j := q) (by omega) (by omega)
+      rw [h]
+      simp only [cubic, Nat.cast_succ, Nat.cast_mul]
+      ring
+  · have h := oddValue (n := 4*q+1) (N := 2*q) (j := q) (by omega) (by omega)
+    rw [h]; unfold cubic; push_cast; ring
+  · have h := evenValue (n := 4*q+2) (N := 2*q+1) (j := q) (by omega) (by omega)
+    rw [h]; unfold cubic; push_cast; ring
+  · have h := oddValue (n := 4*q+3) (N := 2*q+1) (j := q+1) (by omega) (by omega)
+    rw [h]; unfold cubic; push_cast; ring
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a295321.main := by
   intro n hn
-  obtain ⟨q, s, hs, hq⟩ : ∃ q s, s < 4 ∧ n = 4 * q + s + 14 :=
-    ⟨(n - 14) / 4, (n - 14) % 4, Nat.mod_lt _ (by norm_num), by omega⟩
-  interval_cases s
-  · have h1 := A295321_c1 (n - 13) q (by omega)
-    have h2 := A295321_c2 (n - 12) q (by omega)
-    have h3 := A295321_c1 (n - 9) (q + 1) (by omega)
-    have h4 := A295321_c2 (n - 8) (q + 1) (by omega)
-    have h5 := A295321_c1 (n - 5) (q + 2) (by omega)
-    have h6 := A295321_c2 (n - 4) (q + 2) (by omega)
-    have h7 := A295321_c1 (n - 1) (q + 3) (by omega)
-    have h8 := A295321_c2 n (q + 3) (by omega)
-    push_cast at h1 h2 h3 h4 h5 h6 h7 h8
-    linarith
-  · have h1 := A295321_c2 (n - 13) q (by omega)
-    have h2 := A295321_c3 (n - 12) q (by omega)
-    have h3 := A295321_c2 (n - 9) (q + 1) (by omega)
-    have h4 := A295321_c3 (n - 8) (q + 1) (by omega)
-    have h5 := A295321_c2 (n - 5) (q + 2) (by omega)
-    have h6 := A295321_c3 (n - 4) (q + 2) (by omega)
-    have h7 := A295321_c2 (n - 1) (q + 3) (by omega)
-    have h8 := A295321_c3 n (q + 3) (by omega)
-    push_cast at h1 h2 h3 h4 h5 h6 h7 h8
-    linarith
-  · have h1 := A295321_c3 (n - 13) q (by omega)
-    have h2 := A295321_c0 (n - 12) q (by omega)
-    have h3 := A295321_c3 (n - 9) (q + 1) (by omega)
-    have h4 := A295321_c0 (n - 8) (q + 1) (by omega)
-    have h5 := A295321_c3 (n - 5) (q + 2) (by omega)
-    have h6 := A295321_c0 (n - 4) (q + 2) (by omega)
-    have h7 := A295321_c3 (n - 1) (q + 3) (by omega)
-    have h8 := A295321_c0 n (q + 3) (by omega)
-    push_cast at h1 h2 h3 h4 h5 h6 h7 h8
-    linarith
-  · have h1 := A295321_c0 (n - 13) q (by omega)
-    have h2 := A295321_c1 (n - 12) (q + 1) (by omega)
-    have h3 := A295321_c0 (n - 9) (q + 1) (by omega)
-    have h4 := A295321_c1 (n - 8) (q + 2) (by omega)
-    have h5 := A295321_c0 (n - 5) (q + 2) (by omega)
-    have h6 := A295321_c1 (n - 4) (q + 3) (by omega)
-    have h7 := A295321_c0 (n - 1) (q + 3) (by omega)
-    have h8 := A295321_c1 n (q + 4) (by omega)
-    push_cast at h1 h2 h3 h4 h5 h6 h7 h8
-    linarith
+  obtain ⟨q, r, hr, hq⟩ : ∃ q r, r < 4 ∧ n = 4*q+r+14 :=
+    ⟨(n-14)/4, (n-14)%4, Nat.mod_lt _ (by decide), by omega⟩
+  have v (d : ℕ) (hd : d ≤ 13) :
+      3*(a (n-d) : ℤ) = cubic ((r+14-d)%4) (q+(r+14-d)/4 : ℕ) := by
+    rw [show n-d = 4*(q+(r+14-d)/4)+(r+14-d)%4 by omega]
+    apply blockValue
+    omega
+  have h0 := v 0 (by decide)
+  have h1 := v 1 (by decide)
+  have h4 := v 4 (by decide)
+  have h5 := v 5 (by decide)
+  have h8 := v 8 (by decide)
+  have h9 := v 9 (by decide)
+  have h12 := v 12 (by decide)
+  have h13 := v 13 (by decide)
+  interval_cases r <;> norm_num [cubic] at h0 h1 h4 h5 h8 h9 h12 h13 <;> linarith
