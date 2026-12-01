@@ -48,17 +48,11 @@ private theorem reciprocal_odd {n p m : ℕ} (hm : 2 < m)
     change (AddMonoidAlgebra.single (1 : ZMod p) (1 : ZMod m) ^ n).coeff 0 = 0
     rw [AddMonoidAlgebra.single_pow, nsmul_eq_mul, mul_one, AddMonoidAlgebra.coeff_single]
     simp [Ne.symm hn_cast]
-  have hdouble : a ^ n + a ^ n = (1 : R) + 1 := by linear_combination hrecip
-  have htwo := congrArg (fun z : R => z.coeff 0) hdouble
-  change ((a^n + a^n) : AddMonoidAlgebra (ZMod m) (ZMod p)).coeff 0 =
-    ((1 : AddMonoidAlgebra (ZMod m) (ZMod p)) + 1).coeff 0 at htwo
-  rw [AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_add] at htwo
-  simp only [Finsupp.add_apply, hcoeff, AddMonoidAlgebra.coeff_one_zero, zero_add,
-    one_add_one_eq_two] at htwo
-  have hzero : (2 : ZMod m) = 0 := htwo.symm
-  have hle := Nat.le_of_dvd (by decide : (0 : ℕ) < 2)
-    ((ZMod.natCast_eq_zero_iff 2 m).mp hzero)
-  omega
+  have htwo := congrArg (fun z : R => z.coeff 0) hrecip
+  change (a ^ n).coeff 0 - (1 : R).coeff 0 = (1 : R).coeff 0 - (a ^ n).coeff 0 at htwo
+  simp only [hcoeff, AddMonoidAlgebra.coeff_one_zero, zero_sub, sub_zero] at htwo
+  exact (Nat.not_dvd_of_pos_of_lt (by decide) hm)
+    ((ZMod.natCast_eq_zero_iff 2 m).mp (by linear_combination -htwo))
 
 
 theorem OMA.solution : OMA.R_AgrawalConjecture_agrawal_conjecture_R1_H1_R1.H1 := by
